@@ -5,7 +5,7 @@ import App from './App';
 describe('task list', () => {
   beforeEach(() => {
     cleanup();
-    localStorage.clear();
+    window.localStorage.clear();
   });
 
   it('adds and lists a task, then restores it after remount', () => {
@@ -24,6 +24,6 @@ describe('task list', () => {
     fireEvent.change(screen.getByLabelText('Nova tarefa'), { target: { value: '   ' } });
     fireEvent.click(screen.getByRole('button', { name: /adicionar/i }));
     expect(screen.getByRole('alert')).toHaveTextContent('Digite um título');
-    expect(localStorage.getItem('listaja.tasks')).toBeNull();
+    expect(window.localStorage.getItem('listaja.tasks')).toBeNull();
   });
 });
