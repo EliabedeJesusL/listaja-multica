@@ -1,6 +1,7 @@
 export type Task = {
   id: string;
   title: string;
+  completed: boolean;
 };
 
 export const TASKS_STORAGE_KEY = 'listaja.tasks';
@@ -10,11 +11,19 @@ export function readTasks(storage: Pick<Storage, 'getItem'>): Task[] {
     const savedTasks: unknown = JSON.parse(storage.getItem(TASKS_STORAGE_KEY) ?? '[]');
     if (!Array.isArray(savedTasks)) return [];
 
-    return savedTasks.filter(
-      (task): task is Task =>
-        typeof task === 'object' && task !== null &&
-        typeof task.id === 'string' && typeof task.title === 'string',
-    );
+    return savedTasks.flatMap((task): Task[] => {
+      if (typeof task !== 'object' || task === null) return [];
+
+      const savedTask = task as Record<string, unknown>;
+      if (typeof savedTask.id !== 'string' || typeof savedTask.title !== 'string') return [];
+
+      return [{
+        id: savedTask.id,
+        title: savedTask.title,
+        // Tasks saved before TODO-2 do not have this field.
+        completed: savedTask.completed === true,
+      }];
+    });
   } catch {
     return [];
   }
@@ -24,7 +33,7 @@ export function createTask(title: string): Task | null {
   const trimmedTitle = title.trim();
   if (!trimmedTitle) return null;
 
-  return { id: globalThis.crypto.randomUUID(), title: trimmedTitle };
+  return { id: globalThis.crypto.randomUUID(), title: trimmedTitle, completed: false };
 }
 
 export function saveTasks(storage: Pick<Storage, 'setItem'>, tasks: Task[]): void {

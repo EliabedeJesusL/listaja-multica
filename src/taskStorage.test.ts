@@ -14,10 +14,18 @@ describe('task storage', () => {
   });
 
   it('saves and reads the task list from localStorage', () => {
-    const task = { id: 'task-1', title: 'Estudar TypeScript' };
+    const task = { id: 'task-1', title: 'Estudar TypeScript', completed: false };
     saveTasks(window.localStorage, [task]);
     expect(window.localStorage.getItem(TASKS_STORAGE_KEY)).toContain('Estudar TypeScript');
     expect(readTasks(window.localStorage)).toEqual([task]);
+  });
+
+  it('loads TODO-1 tasks as pending when they have no completion field yet', () => {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify([{ id: 'old-task', title: 'Tarefa antiga' }]));
+
+    expect(readTasks(window.localStorage)).toEqual([
+      { id: 'old-task', title: 'Tarefa antiga', completed: false },
+    ]);
   });
 
   it('returns an empty list when saved data is invalid', () => {
