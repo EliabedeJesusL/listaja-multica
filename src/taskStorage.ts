@@ -24,7 +24,8 @@ export function readTasks(storage: Pick<Storage, 'getItem'>): Task[] {
         completed: savedTask.completed === true,
       }];
     });
-  } catch {
+  } catch (error) {
+    console.error('Failed to read tasks from localStorage:', error);
     return [];
   }
 }
