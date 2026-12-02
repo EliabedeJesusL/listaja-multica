@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createTask, readTasks, saveTasks, TASKS_STORAGE_KEY } from './taskStorage';
 
 describe('task storage', () => {
   beforeEach(() => window.localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
 
   it('rejects titles that are empty or only whitespace', () => {
     expect(createTask('')).toBeNull();
@@ -28,8 +29,15 @@ describe('task storage', () => {
     ]);
   });
 
-  it('returns an empty list when saved data is invalid', () => {
+  it('returns an empty list and logs an error when saved JSON is invalid', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     window.localStorage.setItem(TASKS_STORAGE_KEY, '{invalid');
+
     expect(readTasks(window.localStorage)).toEqual([]);
+    expect(consoleError).toHaveBeenCalledOnce();
+    expect(consoleError).toHaveBeenCalledWith(
+      'Failed to read tasks from localStorage:',
+      expect.any(SyntaxError),
+    );
   });
 });
